@@ -1,0 +1,28 @@
+{
+  "name": "logging-service",
+  "version": "1.0.0",
+  "description": "Microservice de logging de dados do sistema de umidade",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "echo \"Tests not implemented yet\" && exit 0"
+  },
+  "keywords": [
+    "microservice",
+    "iot",
+    "moisture",
+    "logging"
+  ],
+  "author": "UFSC",
+  "license": "MIT",
+  "dependencies": {
+    "fastify": "^4.25.0",
+    "better-sqlite3": "^9.2.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
