@@ -20,7 +20,7 @@ const unsigned long INTERVALO_CONFIG = 10000;   // 10s
 #define LED_VERMELHO D5
 #define LED_AZUL D6
 #define BOTAO_IRRIGAR D7
-#define LED_VERDE D9
+#define LED_VERDE D8
 
 // Variaveis globais
 int umidade = 0;
