@@ -18,9 +18,11 @@
   "author": "UFSC",
   "license": "MIT",
   "dependencies": {
+    "@fastify/cors": "^9.0.0",
     "fastify": "^4.25.0",
     "better-sqlite3": "^9.2.0",
-    "dotenv": "^16.3.1"
+    "dotenv": "^16.3.1",
+    "pino-pretty": "^10.2.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"

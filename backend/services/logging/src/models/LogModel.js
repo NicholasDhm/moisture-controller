@@ -1,42 +1,12 @@
-/**
- * ================================================================================
- * LOG MODEL - Logging Service
- * ================================================================================
- * 
- * Camada de modelo para operações de logs de sensores.
- * 
- * RESPONSABILIDADES:
- * - Persistir logs do ESP8266/ESP32
- * - Buscar histórico de logs com filtros
- * - Estatísticas e agregações
- * - Limpeza de logs antigos
- * 
- * AUTOR: Sistema Backend UFSC
- * ================================================================================
- */
-
 import dbManager from '../config/database.js';
 
-/**
- * Classe LogModel
- */
 class LogModel {
-  /**
-   * Cria um novo registro de log
-   * 
-   * @param {Object} logData - Dados do log
-   * @param {number} logData.timestamp - Timestamp Unix
-   * @param {number} logData.humidity - Umidade em %
-   * @param {string} logData.status - Status (normal, low, critical)
-   * @param {string} logData.actuator - Estado do atuador (on, off)
-   * @returns {Object} Log criado
-   */
   static create({ timestamp, humidity, status = 'normal', actuator = 'off' }) {
     try {
       const db = dbManager.getDatabase();
       
-      // Validações
-      if (!timestamp || !humidity) {
+      // Validações (cuidado: 0 é valor válido para humidity!)
+      if (timestamp === undefined || timestamp === null || humidity === undefined || humidity === null) {
         throw new Error('timestamp e humidity são obrigatórios');
       }
       
@@ -69,12 +39,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Busca um log por ID
-   * 
-   * @param {number} id - ID do log
-   * @returns {Object|null} Log encontrado ou null
-   */
   static getById(id) {
     try {
       const db = dbManager.getDatabase();
@@ -91,17 +55,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Busca logs com filtros e paginação
-   * 
-   * @param {Object} options - Opções de busca
-   * @param {number} [options.limit=100] - Limite de registros
-   * @param {number} [options.offset=0] - Offset para paginação
-   * @param {string} [options.status] - Filtrar por status
-   * @param {number} [options.startDate] - Timestamp inicial (Unix)
-   * @param {number} [options.endDate] - Timestamp final (Unix)
-   * @returns {Array} Array de logs
-   */
   static getAll({
     limit = 100,
     offset = 0,
@@ -142,12 +95,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Conta total de logs com filtros
-   * 
-   * @param {Object} options - Mesmas opções do getAll
-   * @returns {number} Total de logs
-   */
   static count({ status = null, startDate = null, endDate = null } = {}) {
     try {
       const db = dbManager.getDatabase();
@@ -180,11 +127,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Busca o último log registrado
-   * 
-   * @returns {Object|null} Último log ou null
-   */
   static getLatest() {
     try {
       const db = dbManager.getDatabase();
@@ -202,14 +144,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Busca estatísticas dos logs
-   * 
-   * @param {Object} options - Opções de período
-   * @param {number} [options.startDate] - Timestamp inicial
-   * @param {number} [options.endDate] - Timestamp final
-   * @returns {Object} Estatísticas
-   */
   static getStatistics({ startDate = null, endDate = null } = {}) {
     try {
       const db = dbManager.getDatabase();
@@ -260,12 +194,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Deleta logs mais antigos que determinado período
-   * 
-   * @param {number} days - Dias de retenção
-   * @returns {number} Número de logs deletados
-   */
   static deleteOlderThan(days) {
     try {
       const db = dbManager.getDatabase();
@@ -281,11 +209,6 @@ class LogModel {
     }
   }
   
-  /**
-   * Deleta todos os logs (use com cuidado!)
-   * 
-   * @returns {number} Número de logs deletados
-   */
   static deleteAll() {
     try {
       const db = dbManager.getDatabase();

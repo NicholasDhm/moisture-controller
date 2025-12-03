@@ -1,23 +1,8 @@
-/**
- * ================================================================================
- * HISTORY SCREEN - Mobile App
- * ================================================================================
- * 
- * Tela de histórico completo de logs.
- * Exibe lista com paginação e filtros.
- * 
- * AUTOR: Mobile App UFSC
- * ================================================================================
- */
-
 import React, { useState } from 'react';
 import { StyleSheet, View, ScrollView, FlatList, RefreshControl } from 'react-native';
 import { Card, Title, Paragraph, List, Chip, ActivityIndicator, Button, Divider } from 'react-native-paper';
 import { useLogs, useStatistics } from '../hooks/useApi';
 
-/**
- * Componente HistoryScreen
- */
 const HistoryScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [limit] = useState(50);
@@ -37,9 +22,6 @@ const HistoryScreen = () => {
     refetch: refetchStats 
   } = useStatistics();
   
-  /**
-   * Atualiza todos os dados
-   */
   const onRefresh = async () => {
     setRefreshing(true);
     try {
@@ -49,9 +31,6 @@ const HistoryScreen = () => {
     }
   };
   
-  /**
-   * Retorna cor baseada no status
-   */
   const getStatusColor = (status) => {
     switch (status) {
       case 'critical': return '#F44336';
@@ -60,51 +39,48 @@ const HistoryScreen = () => {
       default: return '#9E9E9E';
     }
   };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'critical': return 'Crítico';
+      case 'low': return 'Baixo';
+      case 'normal': return 'Normal';
+      default: return status;
+    }
+  };
   
-  /**
-   * Formata timestamp
-   */
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp * 1000);
     return date.toLocaleString('pt-BR');
   };
   
-  /**
-   * Renderiza item do log
-   */
   const renderLogItem = ({ item }) => (
     <Card style={styles.logCard}>
-      <List.Item
-        title={`${item.humidity}% de umidade`}
-        description={formatTimestamp(item.timestamp)}
-        left={(props) => (
-          <List.Icon 
-            {...props} 
-            icon="water" 
-            color={getStatusColor(item.status)}
-          />
-        )}
-        right={(props) => (
-          <View style={styles.chipContainer}>
-            <Chip 
-              style={[styles.chip, { backgroundColor: getStatusColor(item.status) }]}
-              textStyle={styles.chipText}
-            >
-              {item.status}
-            </Chip>
-            <Chip 
-              style={[styles.chip, { 
-                backgroundColor: item.actuator_state === 'on' ? '#2196F3' : '#9E9E9E',
-                marginTop: 4
-              }]}
-              textStyle={styles.chipText}
-              icon={item.actuator_state === 'on' ? 'power' : 'power-off'}
-            >
-              {item.actuator_state === 'on' ? 'ON' : 'OFF'}
-            </Chip>
-          </View>
-        )}
-      />
+      <Card.Content style={styles.logCardContent}>
+        <View style={styles.logLeft}>
+          <List.Icon icon="water" color={getStatusColor(item.status)} />
+        </View>
+        <View style={styles.logCenter}>
+          <Paragraph style={styles.logTitle}>{item.humidity}% de umidade</Paragraph>
+          <Paragraph style={styles.logDate}>{formatTimestamp(item.timestamp)}</Paragraph>
+        </View>
+        <View style={styles.logRight}>
+          <Chip
+            style={[styles.statusChipItem, { backgroundColor: getStatusColor(item.status) }]}
+            textStyle={styles.chipTextItem}
+          >
+            {getStatusLabel(item.status)}
+          </Chip>
+          <Chip
+            style={[styles.actuatorChip, {
+              backgroundColor: item.actuator_state === 'on' ? '#2196F3' : '#757575',
+            }]}
+            textStyle={styles.chipTextItem}
+          >
+            {item.actuator_state === 'on' ? 'Ligado' : 'Deslig.'}
+          </Chip>
+        </View>
+      </Card.Content>
     </Card>
   );
   
@@ -229,9 +205,6 @@ const HistoryScreen = () => {
   );
 };
 
-/**
- * Estilos do componente
- */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -310,15 +283,37 @@ const styles = StyleSheet.create({
     elevation: 1,
     marginVertical: 4,
   },
-  chipContainer: {
-    justifyContent: 'center',
+  logCardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  logLeft: {
+    marginRight: 8,
+  },
+  logCenter: {
+    flex: 1,
+  },
+  logTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#212121',
+    marginBottom: 2,
+  },
+  logDate: {
+    fontSize: 12,
+    color: '#757575',
+  },
+  logRight: {
     alignItems: 'flex-end',
-    paddingRight: 8,
+    gap: 4,
   },
-  chip: {
-    height: 24,
+  statusChipItem: {
+    marginBottom: 4,
   },
-  chipText: {
+  actuatorChip: {
+  },
+  chipTextItem: {
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '600',

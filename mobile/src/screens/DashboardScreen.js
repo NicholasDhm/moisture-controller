@@ -1,26 +1,9 @@
-/**
- * ================================================================================
- * DASHBOARD SCREEN - Mobile App
- * ================================================================================
- * 
- * Tela principal do app que exibe:
- * - Última leitura do sensor
- * - Status do sistema
- * - Gráfico de histórico recente
- * 
- * AUTOR: Mobile App UFSC
- * ================================================================================
- */
-
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, View, ScrollView, RefreshControl, Alert } from 'react-native';
 import { Card, Title, Paragraph, ActivityIndicator, Button, Chip, Divider } from 'react-native-paper';
 import { VictoryChart, VictoryLine, VictoryTheme, VictoryAxis, VictoryScatter } from 'victory-native';
 import { useLatestLog, useLogs, useConfig } from '../hooks/useApi';
 
-/**
- * Componente DashboardScreen
- */
 const DashboardScreen = () => {
   const [refreshing, setRefreshing] = useState(false);
   
@@ -47,9 +30,6 @@ const DashboardScreen = () => {
     refetch: refetchConfig 
   } = useConfig();
   
-  /**
-   * Função para atualizar todos os dados
-   */
   const onRefresh = async () => {
     setRefreshing(true);
     try {
@@ -65,9 +45,6 @@ const DashboardScreen = () => {
     }
   };
   
-  /**
-   * Prepara dados para o gráfico
-   */
   const prepareChartData = () => {
     if (!logsData?.logs || logsData.logs.length === 0) return [];
     
@@ -81,9 +58,6 @@ const DashboardScreen = () => {
     }));
   };
   
-  /**
-   * Retorna cor baseada no status
-   */
   const getStatusColor = (status) => {
     switch (status) {
       case 'critical': return '#F44336';
@@ -93,9 +67,6 @@ const DashboardScreen = () => {
     }
   };
   
-  /**
-   * Retorna texto do status em português
-   */
   const getStatusText = (status) => {
     switch (status) {
       case 'critical': return 'Crítico';
@@ -105,9 +76,6 @@ const DashboardScreen = () => {
     }
   };
   
-  /**
-   * Formata timestamp para data/hora legível
-   */
   const formatTimestamp = (timestamp) => {
     const date = new Date(timestamp * 1000);
     return date.toLocaleString('pt-BR');
@@ -208,20 +176,26 @@ const DashboardScreen = () => {
             </View>
           ) : chartData.length > 0 ? (
             <View style={styles.chartContainer}>
-              <VictoryChart 
+              <VictoryChart
                 theme={VictoryTheme.material}
-                height={250}
-                padding={{ top: 20, bottom: 40, left: 50, right: 20 }}
+                height={220}
+                width={320}
+                padding={{ top: 10, bottom: 50, left: 50, right: 20 }}
+                domain={{ x: [0, Math.max(chartData.length + 1, 5)], y: [0, 100] }}
               >
                 {/* Eixo X */}
                 <VictoryAxis
                   label="Leituras"
+                  tickFormat={(t) => Math.round(t)}
+                  tickValues={chartData.length > 1
+                    ? chartData.map((_, i) => i + 1)
+                    : [1, 2, 3, 4, 5]}
                   style={{
                     axisLabel: { fontSize: 12, padding: 30 },
                     tickLabels: { fontSize: 10 }
                   }}
                 />
-                
+
                 {/* Eixo Y */}
                 <VictoryAxis
                   dependentAxis
@@ -230,28 +204,27 @@ const DashboardScreen = () => {
                     axisLabel: { fontSize: 12, padding: 40 },
                     tickLabels: { fontSize: 10 }
                   }}
-                  domain={[0, 100]}
                 />
-                
+
                 {/* Linha do gráfico */}
                 <VictoryLine
                   data={chartData}
                   style={{
                     data: { stroke: "#4CAF50", strokeWidth: 2 },
                   }}
-                  interpolation="natural"
+                  interpolation={chartData.length > 2 ? "natural" : "linear"}
                 />
-                
+
                 {/* Pontos no gráfico */}
                 <VictoryScatter
                   data={chartData}
-                  size={4}
+                  size={6}
                   style={{
                     data: { fill: "#4CAF50" }
                   }}
                 />
               </VictoryChart>
-              
+
               <Paragraph style={styles.chartLegend}>
                 Linha verde: Nível de umidade | Threshold: {threshold}%
               </Paragraph>
@@ -278,9 +251,6 @@ const DashboardScreen = () => {
   );
 };
 
-/**
- * Estilos do componente
- */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -317,9 +287,10 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   humidityValue: {
-    fontSize: 48,
+    fontSize: 42,
     fontWeight: 'bold',
     color: '#4CAF50',
+    lineHeight: 50,
   },
   humidityLabel: {
     fontSize: 16,
@@ -358,6 +329,8 @@ const styles = StyleSheet.create({
   },
   chartContainer: {
     marginTop: 8,
+    alignItems: 'center',
+    overflow: 'hidden',
   },
   chartLegend: {
     fontSize: 12,

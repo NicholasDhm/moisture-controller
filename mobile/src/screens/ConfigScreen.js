@@ -1,24 +1,9 @@
-/**
- * ================================================================================
- * CONFIG SCREEN - Mobile App
- * ================================================================================
- * 
- * Tela para configuração do threshold de umidade.
- * Permite ao usuário ajustar quando o sistema deve acionar o atuador.
- * 
- * AUTOR: Mobile App UFSC
- * ================================================================================
- */
-
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Alert, Slider } from 'react-native';
-import { Card, Title, Paragraph, Button, ActivityIndicator, Text, HelperText } from 'react-native-paper';
+import { StyleSheet, View, ScrollView, Alert } from 'react-native';
+import { Card, Title, Paragraph, Button, ActivityIndicator, Text, HelperText, IconButton, TextInput } from 'react-native-paper';
 import { useConfig } from '../hooks/useApi';
 import ApiService from '../services/ApiService';
 
-/**
- * Componente ConfigScreen
- */
 const ConfigScreen = () => {
   const [threshold, setThreshold] = useState(30);
   const [saving, setSaving] = useState(false);
@@ -26,18 +11,12 @@ const ConfigScreen = () => {
   // Busca configuração atual
   const { data: config, loading, error, refetch } = useConfig();
   
-  /**
-   * Atualiza threshold local quando config é carregada
-   */
   useEffect(() => {
     if (config?.threshold !== undefined) {
       setThreshold(config.threshold);
     }
   }, [config]);
   
-  /**
-   * Salva nova configuração
-   */
   const handleSave = async () => {
     try {
       setSaving(true);
@@ -60,23 +39,14 @@ const ConfigScreen = () => {
     }
   };
   
-  /**
-   * Cancela alterações e restaura valor original
-   */
   const handleCancel = () => {
     if (config?.threshold !== undefined) {
       setThreshold(config.threshold);
     }
   };
   
-  /**
-   * Verifica se houve mudança no threshold
-   */
   const hasChanged = config?.threshold !== undefined && config.threshold !== threshold;
   
-  /**
-   * Retorna descrição do nível de umidade
-   */
   const getHumidityDescription = (value) => {
     if (value < 20) return 'Muito Seco';
     if (value < 40) return 'Seco';
@@ -85,9 +55,6 @@ const ConfigScreen = () => {
     return 'Muito Úmido';
   };
   
-  /**
-   * Retorna cor baseada no valor
-   */
   const getThresholdColor = (value) => {
     if (value < 30) return '#F44336';
     if (value < 50) return '#FF9800';
@@ -126,25 +93,61 @@ const ConfigScreen = () => {
                 </Text>
               </View>
               
-              {/* Slider */}
+              {/* Threshold Control */}
               <View style={styles.sliderContainer}>
-                <Slider
-                  style={styles.slider}
-                  minimumValue={0}
-                  maximumValue={100}
-                  step={1}
-                  value={threshold}
-                  onValueChange={setThreshold}
-                  minimumTrackTintColor="#4CAF50"
-                  maximumTrackTintColor="#E0E0E0"
-                  thumbTintColor="#4CAF50"
-                />
-                
-                {/* Labels do slider */}
-                <View style={styles.sliderLabels}>
-                  <Text style={styles.sliderLabel}>0%</Text>
-                  <Text style={styles.sliderLabel}>50%</Text>
-                  <Text style={styles.sliderLabel}>100%</Text>
+                <View style={styles.controlRow}>
+                  <IconButton
+                    icon="minus-circle"
+                    iconColor="#4CAF50"
+                    size={40}
+                    onPress={() => setThreshold(Math.max(0, threshold - 5))}
+                    disabled={threshold <= 0}
+                  />
+                  <View style={styles.inputContainer}>
+                    <View style={styles.numberContainer}>
+                      <TextInput
+                        style={styles.thresholdInput}
+                        value={String(threshold)}
+                        onChangeText={(text) => {
+                          const num = parseInt(text, 10);
+                          if (!isNaN(num) && num >= 0 && num <= 100) {
+                            setThreshold(num);
+                          } else if (text === '') {
+                            setThreshold(0);
+                          }
+                        }}
+                        keyboardType="numeric"
+                        mode="flat"
+                        underlineColor="transparent"
+                        activeUnderlineColor="transparent"
+                      />
+                    </View>
+                    <View style={styles.percentContainer}>
+                      <Text style={styles.percentSymbol}>%</Text>
+                    </View>
+                  </View>
+                  <IconButton
+                    icon="plus-circle"
+                    iconColor="#4CAF50"
+                    size={40}
+                    onPress={() => setThreshold(Math.min(100, threshold + 5))}
+                    disabled={threshold >= 100}
+                  />
+                </View>
+
+                {/* Quick presets */}
+                <View style={styles.presetRow}>
+                  {[20, 30, 40, 50].map((value) => (
+                    <Button
+                      key={value}
+                      mode={threshold === value ? "contained" : "outlined"}
+                      compact
+                      style={styles.presetButton}
+                      onPress={() => setThreshold(value)}
+                    >
+                      {value}%
+                    </Button>
+                  ))}
                 </View>
               </View>
               
@@ -231,9 +234,6 @@ const ConfigScreen = () => {
   );
 };
 
-/**
- * Estilos do componente
- */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -287,19 +287,52 @@ const styles = StyleSheet.create({
   sliderContainer: {
     marginVertical: 20,
   },
-  slider: {
-    width: '100%',
-    height: 40,
-  },
-  sliderLabels: {
+  controlRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 4,
-    marginTop: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  sliderLabel: {
-    fontSize: 12,
-    color: '#757575',
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#4CAF50',
+    borderRadius: 8,
+    width: 100,
+    height: 50,
+  },
+  numberContainer: {
+    flex: 1,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  thresholdInput: {
+    backgroundColor: 'transparent',
+    fontSize: 18,
+    textAlign: 'right',
+    height: 45,
+    paddingRight: 0,
+    marginRight: 0,
+  },
+  percentContainer: {
+    width: 25,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  percentSymbol: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#424242',
+  },
+  presetRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 16,
+    gap: 8,
+  },
+  presetButton: {
+    minWidth: 60,
   },
   infoCard: {
     backgroundColor: '#E8F5E9',
