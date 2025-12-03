@@ -29,7 +29,7 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "apiUrl": "http://192.168.1.143:3000"
+      "apiUrl": "http://200.135.79.166:3000"
     }
   }
 }

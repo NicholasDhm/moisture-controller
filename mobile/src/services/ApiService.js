@@ -1,7 +1,7 @@
 import axios from 'axios';
 import Constants from 'expo-constants';
 
-const API_BASE_URL = Constants.expoConfig?.extra?.apiUrl || 'http://192.168.1.100:3000';
+const API_BASE_URL = Constants.expoConfig?.extra?.apiUrl || 'http://200.135.79.166:3000';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

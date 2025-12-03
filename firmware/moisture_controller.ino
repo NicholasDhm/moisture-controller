@@ -6,10 +6,16 @@
 #include <WiFiClient.h>
 #include <ArduinoJson.h>
 
-// Configuracoes de rede
-const char* WIFI_SSID = "INTELBRAS";
-const char* WIFI_PASSWORD = "marilagoa";
-const char* SERVER_URL = "http://192.168.1.143:3000";
+extern "C" {
+  #include "user_interface.h"
+  #include "wpa2_enterprise.h"
+}
+
+// Configuracoes de rede - WPA2 Enterprise (eduroam)
+const char* WIFI_SSID = "eduroam";
+const char* EAP_IDENTITY = "nicholas.derham";
+const char* EAP_PASSWORD = "sistemasUFSC24!";
+const char* SERVER_URL = "http://200.135.79.166:3000";
 
 // Intervalos
 const unsigned long INTERVALO_LEITURA = 1000;   // 1s
@@ -76,12 +82,32 @@ void loop() {
 }
 
 void conectarWiFi() {
-  Serial.print("Conectando WiFi");
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Conectando WiFi Enterprise (eduroam)");
+
+  // Configura modo estacao
+  wifi_set_opmode(STATION_MODE);
+
+  // Configura SSID
+  struct station_config wifi_config;
+  memset(&wifi_config, 0, sizeof(wifi_config));
+  strcpy((char*)wifi_config.ssid, WIFI_SSID);
+  wifi_station_set_config(&wifi_config);
+
+  // Limpa certificados anteriores
+  wifi_station_clear_cert_key();
+  wifi_station_clear_enterprise_ca_cert();
+
+  // Configura WPA2 Enterprise
+  wifi_station_set_wpa2_enterprise_auth(1);
+  wifi_station_set_enterprise_identity((uint8*)EAP_IDENTITY, strlen(EAP_IDENTITY));
+  wifi_station_set_enterprise_username((uint8*)EAP_IDENTITY, strlen(EAP_IDENTITY));
+  wifi_station_set_enterprise_password((uint8*)EAP_PASSWORD, strlen(EAP_PASSWORD));
+
+  // Conecta
+  wifi_station_connect();
 
   int tentativas = 0;
-  while (WiFi.status() != WL_CONNECTED && tentativas < 30) {
+  while (WiFi.status() != WL_CONNECTED && tentativas < 40) {
     delay(500);
     Serial.print(".");
     tentativas++;
@@ -92,7 +118,7 @@ void conectarWiFi() {
     Serial.print("IP: ");
     Serial.println(WiFi.localIP());
   } else {
-    Serial.println("Falha WiFi!");
+    Serial.println("Falha WiFi Enterprise!");
   }
 }
 
